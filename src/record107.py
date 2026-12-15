@@ -1,11 +1,11 @@
-"""Record 107 analysis (supplementary table S10): the second AV-block patient in the public P-annotated data.
+"""Revision analysis (Paper A, reviewer A-3): the second AV-block patient in the public P-annotated data.
 
 BUT PDB record 03 is a 120-s segment of MIT-BIH record 107 (complete AV block with ventricular pacing; BUT PDB
 pathology code 'BIII'). In complete block no P wave is conducted, so every annotated P wave is non-conducted,
 whatever its timing relative to the paced QRS (the timing rule of Table 3 classifies 55 of its 56 P waves as
 QRS-coupled because the paced ventricular rate places most P waves within 60-450 ms of a following QRS).
 Uses the per-P detection flags of src/coupling_detail.py (both leads, +-150 ms). Sensitivity per model, exact McNemar
-against the baseline model (label "Stage 1" in the outputs) of the same architecture on the same P waves (both leads pooled).
+against the Stage-1 model of the same architecture on the same P waves (both leads pooled).
 Output: results/tables/record107.md, results/record107.json
 """
 from __future__ import annotations
@@ -23,9 +23,12 @@ ORDER = ["wavelet", "unet", "cnn_bilstm", "transformer", "unet_kan", "deq",
          "unet__s2dissoc", "cnn_bilstm__s2dissoc", "unet_kan__s2dissoc", "deq__s2dissoc",
          "unet_kan__s5ins", "unet_kan__s5del", "unet_kan__s5sham",
          "cnn_bilstm__s3xdb", "unet_kan__s3xdb", "deq__s3xdb", "cnn_bilstm__s4multi", "unet_kan__s4multi", "deq__s4multi",
-         "unet_kan__seed2", "unet_kan__s2dissoc__seed2", "unet_kan__s4multi__seed2"]
+         "cnn_bilstm__s5cd", "unet_kan__s5cd", "unet_kan__seed2", "unet_kan__s2dissoc__seed2", "unet_kan__s4multi__seed2",
+         "transformer__s3xdb", "unet__s8combo", "cnn_bilstm__s8combo", "transformer__s8combo", "unet_kan__s8combo",
+         "deq__s8combo"]
 NICE = {"s2dissoc": "augmentation", "s5ins": "insertion only", "s5del": "deletion only", "s5sham": "QRS-coupled sham",
-        "s3xdb": "aug + QTDB (Plan C)", "s4multi": "aug + multi-source (Plan D)"}
+        "s3xdb": "aug + QTDB (Plan C)", "s4multi": "aug + multi-source (Plan D)", "s5cd": "aug + C + D",
+        "s8combo": "synthetic + QRS-independent aug"}
 
 
 def flags(name):
@@ -66,13 +69,15 @@ def main():
         leads = sorted(fl)
         both = np.concatenate([fl[k] for k in leads])
         base = name.split("__")[0] + ("__seed2" if name.endswith("seed2") else "")
-        cmp = "–"
+        cmp, vs = "–", None
         if name != base and base != "wavelet":
             fb = flags(base)
             if fb is not None:
                 n10, n01, p = mcnemar(both, np.concatenate([fb[k] for k in leads]))
-                cmp = f"{n10} / {n01}, {p:.2g}"
+                cmp, vs = f"{n10} / {n01}, {p:.2g}", [n10, n01, p]
         res[name] = {"se": [float(100 * fl[k].mean()) for k in leads], "se_both": float(100 * both.mean()), "n": int(len(both))}
+        if vs is not None:
+            res[name]["vs_baseline"] = vs
         md.append(f"| {nice(name)} | {100 * fl[leads[0]].mean():.1f} | {100 * fl[leads[1]].mean():.1f} | {100 * both.mean():.1f} | {cmp} |")
     (ROOT / "results" / "record107.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     (ROOT / "results" / "tables" / "record107.md").write_text("\n".join(md) + "\n", encoding="utf-8")

@@ -113,6 +113,7 @@ python src/coupling_detail.py wavelet,unet,...                                  
 python src/coupling_detail.py wavelet,unet,... --db pwave                                 # results/mechanism_detail_pwave/
 python src/wavelet_baseline.py                                                            # results/baselines/, results/final/wavelet_records.pkl
 python src/p_tol_secondary.py                                                             # results/p_tol50.json
+python src/p_detections.py wavelet,unet,unet@s8combo~2,... --db both                    # results/p_detections/
 ```
 
 The deposited per-model record files (`*_records.pkl`) are reduced to the parts read by the analyses
@@ -125,6 +126,8 @@ python src/stage7_analysis.py          # results/stage7.json, results/tables/sta
 python src/seed_replication.py         # results/seed_replication.json, results/tables/seed_replication.md
 python src/aug_ablation.py             # results/aug_ablation.json, results/tables/aug_ablation.md
 python src/record107.py                # results/record107.json, results/tables/record107.md
+python src/dissociated_robustness.py   # results/dissociated_robustness.json (from results/p_detections/)
+python src/protocol_matched_comparison.py   # results/published_comparison/Protocol_Matched_This_Study.json
 python src/final_selection.py          # results/tables/final_selection.json, results/tables/final_selection.md
 python src/coupling_statistics.py      # results/tables/coupling_statistics.md (BUT PDB)
 python src/coupling_statistics.py pwave   # results/tables/coupling_statistics_pwave.md
@@ -156,7 +159,7 @@ models in the frozen count files (`results/but_pdb/`, `results/figure_data/`) an
 | Table 4 | `src/stage7_analysis.py` | `results/stage7.json` (`endpoints`: `BUT_*`, `PW_*`), `results/tables/stage7.md` |
 | Table 5 | `src/stage7_analysis.py` | `results/stage7.json` (`endpoints`, `mcnemar`, `mcnemar_combo`), `results/tables/stage7.md` |
 | Table 6 | `src/stage7_analysis.py` | `results/stage7.json` (`contrasts`, `zhejiang`), `results/tables/stage7.md` |
-| Table 7 | `analysis/butpdb_cohort_metrics.py`, `src/first_lead_eval.py`, `src/extra_eval.py` | `results/published_comparison/Published_Comparison_Table.csv`, `results/but_pdb/BUT_PDB_Metrics.csv` (rows `first`), `results/final_firstlead/<model>.json`, `results/final_extra/<model>.json` |
+| Table 7 | `src/protocol_matched_comparison.py` (this study), `analysis/butpdb_cohort_metrics.py` | `results/published_comparison/Protocol_Matched_This_Study.json`, `results/published_comparison/Published_Comparison_Table.csv` (published rows) |
 | Figure 1 | `figures/make_figures.py` (with `src/synth_ecg.py`, `figures/aug_trace.py`) | `figures/output/figure1.*` |
 | Figure 2 | `figures/make_figures.py` | `results/final/<model>_records.pkl`, `results/but_pdb/BUT_PDB_Rhythm_Groups.json` |
 | Figure 3 | `figures/make_figures.py` | `results/final/<model>_records.pkl`, `results/but_pdb/BUT_PDB_Source_Counts.json` |
@@ -166,17 +169,19 @@ models in the frozen count files (`results/but_pdb/`, `results/figure_data/`) an
 | Table S1 | contrast definitions in `src/stage7_analysis.py`, `src/seed_replication.py`, `src/aug_ablation.py`, `src/final_selection.py` | - |
 | Table S2 | `analysis/butpdb_cohort_metrics.py`, `src/final_eval.py` | `results/but_pdb/BUT_PDB_Arm_Contrasts.json`, `results/but_pdb/BUT_PDB_Metrics.csv`, `results/final/<arch>__s3pw.json` |
 | Table S3 | `src/final_eval.py`, `figures/make_figures.py` (figure 3) | `results/final/<model>_records.pkl`, `results/but_pdb/BUT_PDB_Source_Counts.json` |
-| Table S4 | `analysis/butpdb_cohort_metrics.py`, `src/p_tol_secondary.py` | `results/but_pdb/BUT_PDB_Metrics.csv` (rows `all`/`no_overlap`, 50 ms), `results/p_tol50.json`, `results/final/<model>.json` |
+| Table S4 | `analysis/butpdb_cohort_metrics.py`, `src/p_tol_secondary.py`, `src/dissociated_robustness.py` (synthetic and combined arms, `f1_tol50`) | `results/but_pdb/BUT_PDB_Metrics.csv` (rows `all`/`no_overlap`, 50 ms), `results/p_tol50.json`, `results/final/<model>.json` |
 | Table S5 | `figures/make_figures.py` (figure 2) | `results/final/<model>_records.pkl`, `results/but_pdb/BUT_PDB_Rhythm_Groups.json` |
-| Table S6 | `src/coupling_statistics.py pwave` | `results/tables/coupling_statistics_pwave.md`, `results/mechanism_detail_pwave/<model>.pkl` |
-| Table S7 | `src/coupling_statistics.py` | `results/tables/coupling_statistics.md`, `results/mechanism_detail/<model>.pkl` |
+| Table S6 | `src/dissociated_robustness.py` (`per_subject`), `src/coupling_statistics.py pwave` | `results/tables/coupling_statistics_pwave.md`, `results/mechanism_detail_pwave/<model>.pkl` |
+| Table S7 | `src/dissociated_robustness.py` (`per_subject`), `src/coupling_statistics.py` | `results/tables/coupling_statistics.md`, `results/mechanism_detail/<model>.pkl` |
 | Table S8 | `src/seed_replication.py`, `src/stage7_analysis.py` | `results/seed_replication.json`, `results/stage7.json`, `results/tables/seed_replication.md` |
 | Table S9 | `src/aug_ablation.py` | `results/aug_ablation.json`, `results/tables/aug_ablation.md` |
 | Table S10 | `src/record107.py` | `results/record107.json`, `results/tables/record107.md` |
 | Table S11 | `src/final_eval.py` | `results/but_pdb/BUT_PDB_Rhythm_Subgroup_Counts.csv`, `results/final/<model>_records.pkl` |
 | Table S12 | `src/stage7_analysis.py` | `results/stage7.json` (`per_lead_231`), `results/tables/stage7.md` |
-| Table S13 | `src/final_selection.py` | `results/tables/final_selection.json`, `results/tables/final_selection.md` |
-| Table S14 | as Table 7 | as Table 7 |
+| Table S13 | `src/dissociated_robustness.py` | `results/dissociated_robustness.json` (`references`, `models`) |
+| Table S14 | `src/dissociated_robustness.py` | `results/dissociated_robustness.json` (`bootstrap`, `mcnemar_first_lead`) |
+| Table S15 | `src/final_selection.py` | `results/tables/final_selection.json`, `results/tables/final_selection.md` |
+| Table S16 | as Table 7 | as Table 7 |
 
 `figures/numbers_from_results.py` reads the seed-dependent values of `results/stage7.json` and
 `results/seed_replication.json` by architecture, arm and seed.
@@ -188,7 +193,8 @@ models in the frozen count files (`results/but_pdb/`, `results/figure_data/`) an
 | `results/cv/` | per-fold training and validation logs (arguments, parameters, run time, validation F1) |
 | `results/final/` | five-fold ensemble results on LUDB test, QTDB, BUT PDB and the MIT-BIH P-wave annotations (`<model>.json`) and per-subject counts (`<model>_records.pkl`) |
 | `results/final_extra/` | Zhejiang and ISP results |
-| `results/final_firstlead/` | first-lead P-peak results on BUT PDB and the MIT-BIH P-wave annotations |
+| `results/final_firstlead/` | first-lead P-peak results on BUT PDB and the MIT-BIH P-wave annotations; per-subject counts (`<model>_records.pkl`) of the models in table 7 |
+| `results/p_detections/` | P-peak detections of every lead of BUT PDB and the MIT-BIH P-wave annotations for the baseline, QRS-independent, synthetic and combined arms (both seeds) and the wavelet method |
 | `results/mechanism_detail/`, `results/mechanism_detail_pwave/` | per-P-wave detection and timing flags (BUT PDB, MIT-BIH P-wave annotations) |
 | `results/baselines/` | wavelet method |
 | `results/but_pdb/` | source-record counts of the 48-segment BUT PDB cohort and the metrics derived from them |
