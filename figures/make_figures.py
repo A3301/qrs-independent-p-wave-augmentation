@@ -839,7 +839,7 @@ def fig3():
     H = top + ph + 24.0
     fig = fig_mm(W2, H)
     xl = (-4, 104)
-    dy_main, dy_sub = -0.17, 0.21
+    dy_main, dy_syn, dy_aug = -0.20, 0.10, 0.32   # three sub-lines, so no mark can hide another
     for k, (rec, title, sub1, sub2) in enumerate(recs):
         ax = ax_mm(fig, left + k * (pw + gap), top, pw, ph)
         mm_per = pw / (xl[1] - xl[0])
@@ -859,13 +859,15 @@ def fig3():
             assert se_rec(a, rec)[1] == n
             b0 = 100 * np.divide(*se_rec(a, rec))
             v = {tg: 100 * np.divide(*se_rec(a + tg, rec)) for tg in tags if have[a + tg]}
-            ym, ys = i + dy_main, i + dy_sub
+            ym, ys, ya = i + dy_main, i + dy_syn, i + dy_aug
             # recessive marks: synthetic only, QRS-independent only
             if "__s7synth" in v:
                 ax.plot(v["__s7synth"], ys, marker="s", ms=5.4, mfc=SYN_L, mec=SYN, mew=1.0, zorder=3, ls="")
             if "__s2dissoc" in v:
-                ax.plot(v["__s2dissoc"], ys, marker="o", ms=3.6, color=AUG, mec="white", mew=0.4, zorder=4, ls="")
+                ax.plot(v["__s2dissoc"], ya, marker="o", ms=3.6, color=AUG, mec="white", mew=0.4, zorder=4, ls="")
+            # baseline ring above the combined-arm diamond, so it stays visible when the two values are close
             ax.plot(b0, ym, "o", ms=5.4, mfc="white", mec=STAGE1, mew=1.4, zorder=4)
+            ax.plot(b0, ym, "o", ms=5.4, mfc="none", mec=STAGE1, mew=1.4, zorder=6)
             if "__s8combo" in v:
                 bc = v["__s8combo"]
                 if abs(bc - b0) >= 12:
